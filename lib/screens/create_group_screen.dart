@@ -16,6 +16,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>{
   final TextEditingController nomController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController budgetController = TextEditingController();
+  final TextEditingController membreController = TextEditingController();
+
+  //liste des membres du groupe
+  List<String> membres = [];
 
   //fonction pour enregistrer un groupe dans firebase
   Future<void> enregistrerGroupe() async {
@@ -34,10 +38,8 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>{
       );
       return;
     }
-
     // récupérer l'utilisateur connecté
     User? utilisateur = FirebaseAuth.instance.currentUser;
-
     if (utilisateur == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -46,7 +48,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>{
       );
       return;
     }
-
     try {
       //enregistrer le groupe dans Firestore
       await FirebaseFirestore.instance
@@ -57,18 +58,16 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>{
         'nom': nom,
         'description': description,
         'budget': budget,
+        'membres': membres,
         'dateCreation': FieldValue.serverTimestamp(),
       });
-
       //retourner à la page précédente
       if (!mounted) return;
-
       Navigator.pop(context, {
         'nom': nom,
         'description': description,
         'budget': budget,
       });
-
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -77,7 +76,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>{
       );
     }
   }
-
   @override
   Widget build(BuildContext context){
     return Scaffold(
@@ -146,33 +144,63 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>{
             ),
             const SizedBox(height: 20),
 
+            //champ pour saisir le nom d'un membre
+            TextFormField(
+              controller: membreController,
+              decoration: InputDecoration(
+                labelText: "Nom du membre",
+                hintText: "Exemple : Ahmed",
+                prefixIcon: const Icon(Icons.person),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                filled: true,
+                fillColor: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            //bouton pour ajouter un membre
+            ElevatedButton.icon(
+                onPressed: (){
+                  String nomMembre = membreController.text.trim();
+                  if (nomMembre.isEmpty){
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content:Text("Veullez saisir le nom du membre"),
+                    ),);return;
+                  }
+                  if (membres.contains(nomMembre)){
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text("Ce membre existe déja"),
+                    ),);return;
+                  }
+                  setState(() {
+                    membres.add(nomMembre);
+                    membreController.clear();
+                  });
+                },
+              icon: const Icon(Icons.person_add),
+              label: const Text("Ajouter un membre"),
+            ),
+            //afficher la liste des membres
+            Wrap(spacing: 8,
+            children: membres.map((membre){
+              return Chip(
+                label: Text(membre),
+                onDeleted: (){
+                  setState(() {
+                    membres.remove(membre);
+                  });
+                },
+              );
+            }).toList(),
+            ),
             //bouton pour créer le groupe
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
                   enregistrerGroupe();
-                  // Récupérer les informations saisies
-                  String nom = nomController.text.trim();
-                  String description = descriptionController.text.trim();
-                  String budget = budgetController.text.trim();
-
-                  // Vérifier que le nom du groupe n'est pas vide
-                  if (nom.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Veuillez saisir le nom du groupe"),
-                      ),
-                    );
-                    return;
-                  }
-
-                  // Retourner les informations vers la page précédente
-                  Navigator.pop(context, {
-                    'nom': nom,
-                    'description': description,
-                    'budget': budget,
-                  });
                 },
               icon: const Icon(Icons.group_add),
                 label:const Text("Créer le groupe"),
