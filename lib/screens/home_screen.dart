@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'create_group_screen.dart';
 import 'groups_screen.dart';
 import 'expenses_screen.dart';
-
+import 'soldes_screen.dart';
+import 'remboursements_screen.dart';
+import 'profile_screen.dart';
 
 //cette classe représente la page d'accueil
 class HomeScreen extends StatefulWidget  {
@@ -25,31 +27,67 @@ class _HomeScreenState extends State<HomeScreen>{
         currentIndex: 0,
 
         onTap: (index) {
-          //ouvrir la page des groupes
           if (index == 1) {
-            Navigator.push(
-              context,
+            Navigator.push(context,
               MaterialPageRoute(
                 builder: (context) => const GroupsScreen(),
               ),
             );
           }
-          //ouvrir la page des dépenses
           if (index == 2) {
-            Navigator.push(
-              context,
+            Navigator.push(context,
               MaterialPageRoute(
                 builder: (context) => const ExpensesScreen(),
               ),
             );
           }
+          if (index == 3) {
+            Navigator.push(context,
+              MaterialPageRoute(
+                builder: (context) => const SoldesScreen(),
+              ),
+            );
+          }
+          if (index == 4) {
+            Navigator.push(context,
+              MaterialPageRoute(
+                builder: (context) => const RemboursementsScreen(),
+              ),
+            );
+          }
+          if (index == 5){
+            Navigator.push(context,
+              MaterialPageRoute(
+                builder: (context) => const ProfileScreen(),
+              ),
+            );
+          }
         },
-        items: const[
-          BottomNavigationBarItem(icon:Icon(Icons.home),label: 'Accueil',),
-          BottomNavigationBarItem(icon:Icon(Icons.group),label: 'Groupes',),
-          BottomNavigationBarItem(icon:Icon(Icons.wallet),label: 'Dépenses',),
-          BottomNavigationBarItem(icon:Icon(Icons.bar_chart),label: 'Statistiques',),
-          BottomNavigationBarItem(icon:Icon(Icons.person),label: 'Profil',),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Accueil',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.group),
+            label: 'Groupes',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.wallet),
+            label: 'Dépenses',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.account_balance_wallet),
+            label: 'Soldes',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.swap_horiz),
+            label: 'Remboursements',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profil',
+          ),
         ],
       ),
       //barre supérieur de la page
