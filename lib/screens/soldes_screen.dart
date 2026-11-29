@@ -133,7 +133,7 @@ class _SoldesScreenState extends State<SoldesScreen> {
                     ),
                   ),
                 );
-              }).toList(),
+              }),
             ],
           );
         },
