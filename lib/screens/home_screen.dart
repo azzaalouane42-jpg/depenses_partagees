@@ -160,11 +160,10 @@ class _HomeScreenState extends State<HomeScreen>{
                   ),
                 );
               },
-
               //icone du bouton
               icon:const Icon(Icons.group_add),
               
-              //texte du boutob
+              //texte du bouton
               label: const Text('Créer un groupe'),
               //style du bouton
               style: ElevatedButton.styleFrom(
