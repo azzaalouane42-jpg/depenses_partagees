@@ -5,6 +5,8 @@ import 'expenses_screen.dart';
 import 'soldes_screen.dart';
 import 'remboursements_screen.dart';
 import 'profile_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 //cette classe représente la page d'accueil
 class HomeScreen extends StatefulWidget  {
@@ -102,51 +104,118 @@ class _HomeScreenState extends State<HomeScreen>{
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //Message de bienvenue
+            //Mmessage de bienvenue
             const Text('Bienvenue !👋',
               style: TextStyle(fontSize: 24,fontWeight: FontWeight.bold,),
             ),
             const SizedBox(height: 20),
-
-            //carte du solde
+            //carte du nombre de groupes
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(color: const Color(0xFF9B59B6),borderRadius: BorderRadius.circular(20),),
-              child: const Column(crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                //titre de la carte
-                Text('Mon solde',
-                style: TextStyle(color: Colors.white,fontSize: 16,),
-                ),
-                SizedBox(height: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF9B59B6),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(FirebaseAuth.instance.currentUser!.uid)
+                    .collection('groups')
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  final nombreGroupes = snapshot.data?.docs.length ?? 0;
 
-                //montant du solde
-                Text('0.000 DT',
-                style: TextStyle(color: Colors.white,fontSize: 30,fontWeight: FontWeight.bold,),
-                ),
-              ],
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Nombre de groupes',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '$nombreGroupes groupes',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
             //carte des dépenses du mois
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(20),),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  //titre de la carte
-                  Text('Dépenses du mois',
-                  style: TextStyle(fontSize: 16,color: Colors.grey,),
-                  ),
-                  SizedBox(height: 10),
+            StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: () {
+                final utilisateur = FirebaseAuth.instance.currentUser;
 
-                  //montant des dépenses
-                  Text('0.000 DT',
-                  style: TextStyle(fontSize: 26,fontWeight: FontWeight.bold,color: Color(0xFF9B59B6),),),
-                ],
-              ),
+                if (utilisateur == null) {
+                  return const Stream<QuerySnapshot<Map<String, dynamic>>>.empty();
+                }
+                final maintenant = DateTime.now();
+                final debutMois = DateTime(maintenant.year, maintenant.month, 1);
+                final debutMoisSuivant =
+                DateTime(maintenant.year, maintenant.month + 1, 1);
+
+                return FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(utilisateur.uid)
+                    .collection('expenses')
+                    .where(
+                  'dateCreation',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(debutMois),
+                )
+                    .where(
+                  'dateCreation',
+                  isLessThan: Timestamp.fromDate(debutMoisSuivant),
+                )
+                    .snapshots();
+              }(),
+              builder: (context, snapshot) {
+                double total = 0;
+
+                final depenses = snapshot.data?.docs ?? [];
+
+                for (var depense in depenses) {
+                  total +=
+                      (depense.data()['montant'] as num?)?.toDouble() ?? 0;
+                }
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Dépenses du mois',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '${total.toStringAsFixed(3)} DT',
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF9B59B6),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 20),
 
